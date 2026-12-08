@@ -32,9 +32,21 @@ export async function bookAppointment(request, response) {
 }
 
 export async function listMyAppointments(request, response) {
-  const appointments = await Appointment.find({ patient: request.user.id })
-    .populate('doctor', 'name specialty consultationFee')
-    .sort({ date: 1, slot: 1 });
+  let appointments;
+  if (request.user.role === 'doctor') {
+    const doctor = await Doctor.findOne({ user: request.user.id }).select('_id');
+    appointments = doctor
+      ? await Appointment.find({ doctor: doctor.id })
+        .populate('doctor', 'name specialty consultationFee')
+        .populate('patient', 'name')
+        .sort({ date: 1, slot: 1 })
+      : [];
+  } else {
+    appointments = await Appointment.find({ patient: request.user.id })
+      .populate('doctor', 'name specialty consultationFee')
+      .populate('patient', 'name')
+      .sort({ date: 1, slot: 1 });
+  }
   response.json({ appointments });
 }
 

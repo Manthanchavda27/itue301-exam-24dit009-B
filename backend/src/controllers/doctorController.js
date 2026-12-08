@@ -9,7 +9,7 @@ export async function listDoctors(_request, response) {
     response.set('X-Cache', 'HIT');
     return response.json({ doctors: cachedDoctors });
   }
-  const doctors = await Doctor.find().select('name specialty consultationFee available').sort({ name: 1 }).lean();
+  const doctors = await Doctor.find().select('name specialty consultationFee available user').sort({ name: 1 }).lean();
   cache.set(DOCTORS_CACHE_KEY, doctors);
   response.set('X-Cache', 'MISS');
   response.json({ doctors });
